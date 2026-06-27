@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ScamShield</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    width: 320px;
+    min-height: 200px;
+    background: #111827;
+    color: #e5e7eb;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.08);
+  }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .logo-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; transition: background .3s;
+  }
+  .logo-icon.safe   { background: #064e3b; }
+  .logo-icon.warn   { background: #78350f; }
+  .logo-icon.danger { background: #7f1d1d; }
+  .logo-icon.loading { background: #1e293b; }
+
+  .site-pill {
+    font-size: 11px; color: rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.06);
+    padding: 3px 10px; border-radius: 20px;
+    max-width: 140px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* ── Score section ── */
+  .score-section {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 14px 10px;
+  }
+  .ring-wrap { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
+  .ring-wrap svg { width: 68px; height: 68px; }
+  .ring-num {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 500;
+  }
+  .score-info { flex: 1; }
+  .score-label { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .score-sub   { font-size: 11px; color: rgba(255,255,255,0.4); line-height: 1.5; }
+
+  /* ── Flags ── */
+  .flags { padding: 0 14px 10px; }
+  .flags-title {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: .06em; color: rgba(255,255,255,0.3);
+    margin-bottom: 8px;
+  }
+  .flag-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 6px 0; border-bottom: 0.5px solid rgba(255,255,255,0.05);
+  }
+  .flag-row:last-child { border-bottom: none; }
+  .flag-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .flag-name  { font-size: 12px; font-weight: 500; color: #e5e7eb; }
+  .flag-detail{ font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 1px; }
+  .flag-pts   { font-size: 11px; font-weight: 500; margin-left: auto; flex-shrink: 0; }
+
+  /* ── Meta bar (domain age / IP) ── */
+  .meta-bar {
+    display: flex; gap: 8px;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.03);
+    border-top: 0.5px solid rgba(255,255,255,0.05);
+  }
+  .meta-item { flex: 1; }
+  .meta-label { font-size: 10px; color: rgba(255,255,255,0.3); margin-bottom: 2px; }
+  .meta-val   { font-size: 12px; color: rgba(255,255,255,0.7); }
+
+  /* ── Action bar ── */
+  .action-bar {
+    display: flex; gap: 8px; padding: 10px 14px;
+    border-top: 0.5px solid rgba(255,255,255,0.08);
+  }
+  .btn {
+    flex: 1; padding: 8px 0; border-radius: 7px;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    border: none; transition: opacity .15s;
+  }
+  .btn:hover { opacity: .85; }
+  .btn-report { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.6); }
+  .btn-safe   { background: #064e3b; color: #6ee7b7; }
+  .btn-block  { background: #7f1d1d; color: #fca5a5; }
+
+  /* ── Loading / error states ── */
+  .loading-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 32px;
+    color: rgba(255,255,255,0.4); font-size: 12px; gap: 10px;
+  }
+  .spinner {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-top-color: #60a5fa;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .no-flags {
+    font-size: 12px; color: rgba(255,255,255,0.4);
+    padding: 8px 0; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon loading" id="logo-icon">🛡</div>
+    <span>ScamShield</span>
+  </div>
+  <div class="site-pill" id="site-pill">scanning...</div>
+</div>
+
+<div id="main-content">
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <span>Analysing site...</span>
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
